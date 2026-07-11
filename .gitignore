@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+src-tauri/target/
+
+# Local packaged artifacts
+Axoli Creator.exe
+app/*.exe
+app/*.msi
+installers/
+
+# Local reference material
+.reference/
+
+# Logs and temp files
+*.log
+.DS_Store
+Thumbs.db
+
+# Workspace/editor state
+.idea/
+.vscode/
+

@@ -1,0 +1,14 @@
+{
+  "name": "axoli-creator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:frontend": "node scripts/build-dist.mjs",
+    "app:dev": "node scripts/build-dist.mjs && set PATH=%USERPROFILE%\\.cargo\\bin;%PATH%&& tauri dev",
+    "app:build": "node scripts/build-dist.mjs && set PATH=%USERPROFILE%\\.cargo\\bin;%PATH%&& tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
