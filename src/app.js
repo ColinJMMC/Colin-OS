@@ -2507,6 +2507,7 @@ function startRunStatePolling(tauriInvoke) {
       const status = parsed?.status;
       if (status === "starting") state.testEnvironment.status = "launching";
       if (status === "running") state.testEnvironment.status = "running";
+      if (status === "client_ready") state.testEnvironment.status = "client_ready";
       if (status === "completed") state.testEnvironment.status = "ready";
       if (status === "failed") state.testEnvironment.status = "failed";
       if (snapshot?.log) {
@@ -3245,6 +3246,12 @@ function runStatusMeta() {
       label: "Running",
       title: "Minecraft is running",
       detail: "The desktop runner accepted the launch request.",
+      className: "running",
+    },
+    client_ready: {
+      label: "Client ready",
+      title: "Minecraft dev client is ready",
+      detail: "NeoForge loaded the configured dev account and mod environment.",
       className: "running",
     },
     ready: {

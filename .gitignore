@@ -13,6 +13,7 @@ installers/
 
 # Local reference material
 .reference/
+.axoli-e2e-test/
 
 # Logs and temp files
 *.log
@@ -22,4 +23,3 @@ Thumbs.db
 # Workspace/editor state
 .idea/
 .vscode/
-

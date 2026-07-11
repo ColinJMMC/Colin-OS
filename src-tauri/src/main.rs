@@ -8,7 +8,7 @@ use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -311,6 +311,50 @@ fn run_minecraft_client(project: RunProject) -> Result<RunLaunchResult, String> 
     let stderr_thread =
         thread::spawn(move || pump_output(stderr, stderr_log, stderr_tail, "stderr"));
 
+    let ready_log = Arc::clone(&log);
+    let ready_tail = Arc::clone(&output_tail);
+    let ready_status = status_path.clone();
+    let ready_project_dir = project_dir.clone();
+    let ready_java_home = java_home.clone();
+    let ready_username = username.clone();
+    let ready_command = command_text.clone();
+    thread::spawn(move || {
+        for _ in 0..1200 {
+            thread::sleep(Duration::from_millis(500));
+            let output = ready_tail
+                .lock()
+                .map(|tail| tail.clone())
+                .unwrap_or_default();
+            let user_loaded = output.contains("Setting user:");
+            let neoforge_loaded =
+                output.contains("NeoForge mod loading") || output.contains("Mod List:");
+            if user_loaded && neoforge_loaded {
+                append_log_line(
+                    &ready_log,
+                    &ready_tail,
+                    "axoli",
+                    "Minecraft dev client reached ready log markers",
+                );
+                write_run_status(
+                    &ready_status,
+                    "client_ready",
+                    Some(pid),
+                    None,
+                    "Minecraft dev client loaded the dev account and NeoForge",
+                    &ready_command,
+                    &ready_project_dir,
+                    &ready_java_home,
+                    &ready_username,
+                    memory,
+                );
+                break;
+            }
+            if !is_process_running(pid) {
+                break;
+            }
+        }
+    });
+
     let monitor_log = Arc::clone(&log);
     let monitor_tail = Arc::clone(&output_tail);
     let monitor_status = status_path.clone();
@@ -576,10 +620,15 @@ fn memory_config(memory_mb: u32) -> MemoryConfig {
 
 fn configured_username(value: Option<&str>) -> String {
     let username = value.unwrap_or(DEFAULT_USERNAME).trim();
-    if username.is_empty() {
+    let cleaned: String = username
+        .chars()
+        .filter(|character| character.is_ascii_alphanumeric() || *character == '_')
+        .take(16)
+        .collect();
+    if cleaned.is_empty() {
         DEFAULT_USERNAME.to_string()
     } else {
-        username.chars().take(16).collect()
+        cleaned
     }
 }
 
@@ -1013,4 +1062,65 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Axoli Creator");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn memory_config_has_safe_bounds() {
+        assert_eq!(memory_config(0).initial_mb, MIN_MEMORY_MB);
+        assert_eq!(memory_config(0).maximum_mb, MIN_MEMORY_MB);
+        assert_eq!(memory_config(4096).initial_mb, 2048);
+        assert_eq!(memory_config(4096).maximum_mb, 4096);
+    }
+
+    #[test]
+    fn account_values_are_stable_and_safe() {
+        assert_eq!(configured_username(Some("Dev Player!")), "DevPlayer");
+        assert_eq!(
+            configured_account_uuid(Some("8667BA71-B85A-4004-AFB4-3E7C7B8C3D16")),
+            "8667ba71-b85a-4004-afb4-3e7c7b8c3d16"
+        );
+        assert_eq!(
+            configured_account_uuid(Some("not-a-uuid")),
+            "8667ba71-b85a-4004-afb4-3e7c7b8c3d16"
+        );
+        assert_eq!(configured_account_mode(Some("online")), "online");
+        assert_eq!(configured_account_mode(Some("other")), "offline-dev");
+    }
+
+    #[test]
+    fn run_command_normalization_prefers_wrapper() {
+        assert_eq!(normalized_run_command(""), "gradlew.bat runClient");
+        assert_eq!(
+            normalized_run_command("gradle runClient"),
+            "gradlew.bat runClient"
+        );
+        assert_eq!(
+            normalized_run_command("gradlew.bat runClient"),
+            "gradlew.bat runClient"
+        );
+    }
+
+    #[test]
+    fn diagnostics_classify_common_gradle_failures() {
+        assert_eq!(
+            decode_gradle_error("Invalid maximum heap size: -Xmx", false).0,
+            "failed"
+        );
+        assert_eq!(
+            decode_gradle_error("Setting user: DevPlayer\nNeoForge mod loading", true).0,
+            "completed"
+        );
+        assert_eq!(decode_gradle_error("BUILD FAILED", false).0, "failed");
+    }
+
+    #[test]
+    fn generated_paths_cannot_escape_project() {
+        assert!(safe_relative_path("src/main/java/Main.java").is_ok());
+        assert!(safe_relative_path("../outside.txt").is_err());
+        assert!(safe_relative_path("C:/outside.txt").is_err());
+    }
 }

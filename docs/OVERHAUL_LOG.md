@@ -39,3 +39,15 @@ Gebruik voor volgende entries exact deze velden:
 - Verificatie: `cargo fmt --check`, `cargo check --manifest-path src-tauri/Cargo.toml` en `cargo build --release --manifest-path src-tauri/Cargo.toml` geslaagd. Frontend-syntax en frontend-build waren eerder door de UI-agent geslaagd; lokale end-to-end Minecraft-launch blijft afhankelijk van een werkelijk ingevulde workspace en Gradle dependency-downloads.
 - Open: Native logs zijn via polling beschikbaar, maar een echte client-ready detectie kan nog specifieker worden gemaakt op basis van de NeoForge-logregel en de gekozen loader-versie. Online account mode blijft bewust credentialloos en is geen login-integratie.
 - Vervolg: Start vanuit een nieuwe workspace met de MCreator Java 21 JDK, druk `Run MC`, controleer `.axoli/run-status.json` en voeg de eerste echte client-ready logmatch toe aan `RunDiagnostics`.
+
+## Entry 2026-07-11 — Echte NeoForge dev-client smoke-test
+
+- Datum: `2026-07-11`
+- Agent: `coordinator` met `run-devops`
+- Disciplines: `DEVOPS`, `MCREATOR-PORT`, `QA`, `SECURITY`
+- Wijziging: Een genegeerde lokale NeoForge smoke-fixture is opgebouwd met ModDevGradle 2.0.141, NeoForge 21.1.232 en Minecraft 1.21.1. De run gebruikt Java 21 uit MCreator 2026.2, `-Xms1024M -Xmx2048M`, `AXOLI_TEST_USERNAME=DevPlayer` en UUID `8667ba71-b85a-4004-afb4-3e7c7b8c3d16`. De native runtime schrijft nu een aparte `client_ready` status zodra de log zowel de dev-user als NeoForge-modloading bevat.
+- Reden: De eerdere build- en Gradle-checks waren onvoldoende bewijs voor het gevraagde einddoel. De smoke-test moest laten zien dat Minecraft werkelijk opent, de mod wordt ontdekt, het dev-account wordt gebruikt en een wereld kan laden.
+- Bronbasis: De lokale MCreator NeoForge 1.21.1 workspacebase en officiële ModDevGradle run-DSL; dezelfde `client()`/`gameDirectory`/`programArgument`-keten wordt door Axoli gegenereerd.
+- Verificatie: `gradlew.bat --no-daemon tasks` en `gradlew.bat --no-daemon runClient --stacktrace` eindigden met `BUILD SUCCESSFUL`. `latest.log` toont `Axoli Smoke Test 1.0`, `NeoForge mod loading`, `Setting user: DevPlayer`, de opgegeven UUID, geïntegreerde serverstart, `DevPlayer joined the game` en wereldopslag. De Minecraft-window had titel `Minecraft NeoForge* 1.21.1` en is daarna netjes gesloten.
+- Open: De smoke-fixture bewijst de NeoForge-runnerketen en het accountcontract; een volledige Run-knop-end-to-end vanuit de Tauri-webview blijft een aparte UI-automatiseringscontrole. De native code voor status, logpolling, accountvelden en hidden process is wel gecompileerd en getest met `cargo check`, `cargo test` en release-build.
+- Vervolg: Laat de volgende agent een Tauri-integratietest toevoegen die een gegenereerde projectpayload aan `run_minecraft_client` voert en `client_ready` uit `read_run_state` verifieert zonder een online account of credentials.
