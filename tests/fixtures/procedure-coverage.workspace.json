@@ -1,0 +1,124 @@
+{
+  "id": "procedure-coverage",
+  "name": "Procedure Coverage",
+  "modId": "procedure_coverage",
+  "packageName": "com.axoli.procedure_coverage",
+  "loader": "NeoForge",
+  "minecraftVersion": "1.21.1",
+  "neoForgeVersion": "21.1.232",
+  "memoryMb": 4096,
+  "projectDir": "C:\\Axoli\\ProcedureCoverage",
+  "username": "DevPlayer",
+  "resources": [],
+  "variables": [],
+  "elements": [
+    {
+      "id": "reward-value",
+      "type": "procedure",
+      "name": "Reward Value",
+      "registryName": "reward_value",
+      "procedureState": { "triggerId": "MANUAL", "parameters": [], "returnType": "Number" },
+      "blocklyState": {
+        "blocks": {
+          "blocks": [{
+            "type": "axoli_procedure_entry",
+            "fields": { "TRIGGER": "MANUAL" },
+            "next": { "block": { "type": "axoli_return_value", "inputs": { "VALUE": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } } } } }
+          }]
+        }
+      }
+    },
+    {
+      "id": "interaction-flow",
+      "type": "procedure",
+      "name": "Interaction Flow",
+      "registryName": "interaction_flow",
+      "procedureState": { "triggerId": "RIGHT_CLICK_BLOCK", "parameters": [], "returnType": "Void" },
+      "blocklyState": {
+        "blocks": {
+          "blocks": [{
+            "type": "axoli_procedure_entry",
+            "fields": { "TRIGGER": "RIGHT_CLICK_BLOCK" },
+            "next": { "block": {
+              "type": "axoli_set_block_at",
+              "inputs": {
+                "BLOCK": { "shadow": { "type": "text", "fields": { "TEXT": "minecraft:gold_block" } } },
+                "POSITION": { "block": { "type": "axoli_context_position" } },
+                "LEVEL": { "block": { "type": "axoli_context_level" } }
+              },
+              "next": { "block": {
+                "type": "axoli_heal_target",
+                "inputs": {
+                  "ENTITY": { "block": { "type": "axoli_event_player" } },
+                  "AMOUNT": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } }
+                },
+                "next": { "block": {
+                  "type": "axoli_set_entity_velocity",
+                  "inputs": {
+                    "ENTITY": { "block": { "type": "axoli_event_player" } },
+                    "X": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                    "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 0.35 } } },
+                    "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } }
+                  },
+                  "next": { "block": {
+                    "type": "axoli_action_bar_player",
+                    "inputs": {
+                      "MESSAGE": { "shadow": { "type": "text", "fields": { "TEXT": "Procedure active" } } },
+                      "PLAYER": { "block": { "type": "axoli_event_player" } }
+                    },
+                    "next": { "block": {
+                      "type": "axoli_give_stack",
+                      "inputs": {
+                        "STACK": { "block": { "type": "axoli_create_item_stack", "inputs": {
+                          "ITEM": { "shadow": { "type": "text", "fields": { "TEXT": "minecraft:diamond" } } },
+                          "COUNT": { "block": { "type": "axoli_call_procedure_value", "fields": { "PROCEDURE": "reward-value" } } }
+                        } } },
+                        "PLAYER": { "block": { "type": "axoli_event_player" } }
+                      },
+                      "next": { "block": {
+                        "type": "axoli_spawn_particle_at",
+                        "inputs": {
+                          "PARTICLE": { "shadow": { "type": "text", "fields": { "TEXT": "minecraft:happy_villager" } } },
+                          "COUNT": { "shadow": { "type": "math_number", "fields": { "NUM": 8 } } },
+                          "POSITION": { "block": { "type": "axoli_context_position" } }
+                        },
+                        "next": { "block": {
+                          "type": "axoli_play_sound_at",
+                          "inputs": {
+                            "SOUND": { "shadow": { "type": "text", "fields": { "TEXT": "minecraft:block.amethyst_block.chime" } } },
+                            "POSITION": { "block": { "type": "axoli_context_position" } },
+                            "VOLUME": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } }
+                          },
+                          "next": { "block": {
+                            "type": "axoli_clear_effects",
+                            "inputs": { "ENTITY": { "block": { "type": "axoli_event_player" } } }
+                          } }
+                        } }
+                      } }
+                    } }
+                  } }
+                } }
+              } }
+            } }
+          }]
+        }
+      }
+    },
+    {
+      "id": "pickup-event",
+      "type": "procedure",
+      "name": "Pickup Event",
+      "registryName": "pickup_event",
+      "procedureState": { "triggerId": "PLAYER_PICKS_UP_ITEM", "parameters": [], "returnType": "Void" },
+      "blocklyState": { "blocks": { "blocks": [{ "type": "axoli_procedure_entry", "fields": { "TRIGGER": "PLAYER_PICKS_UP_ITEM" } }] } }
+    },
+    {
+      "id": "jump-event",
+      "type": "procedure",
+      "name": "Jump Event",
+      "registryName": "jump_event",
+      "procedureState": { "triggerId": "LIVING_JUMPS", "parameters": [], "returnType": "Void" },
+      "blocklyState": { "blocks": { "blocks": [{ "type": "axoli_procedure_entry", "fields": { "TRIGGER": "LIVING_JUMPS" } }] } }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "axoli-collaboration",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-19",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "collab.axolicreator.fyi",
+      "custom_domain": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "COLLABORATION_ROOMS",
+        "class_name": "CollaborationRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CollaborationRoom"]
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "http://tauri.localhost,https://tauri.localhost,tauri://localhost"
+  }
+}

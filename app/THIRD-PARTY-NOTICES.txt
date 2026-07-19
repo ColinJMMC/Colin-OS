@@ -1,0 +1,15 @@
+Axoli Creator third-party notices
+
+This portable build contains open-source components, including:
+
+- Google Blockly, Apache License 2.0. The complete license is included as
+  license/blockly-apache-2.0.txt.
+- Yjs and y-protocols, MIT License.
+- Tauri and its Rust ecosystem dependencies, distributed under their respective
+  MIT, Apache-2.0, BSD, ISC and other permissive licenses.
+- Gradle Wrapper, Apache License 2.0.
+- OpenJDK 21 runtime (JetBrains Runtime on Windows exports and Temurin on macOS
+  exports). Its complete module license notices are preserved in the bundled
+  jdk/legal directory.
+
+Axoli Creator's own final distribution license remains a product-owner decision.

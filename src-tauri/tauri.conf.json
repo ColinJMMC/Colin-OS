@@ -1,12 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Axoli Creator",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "identifier": "com.axoli.creator",
   "build": {
     "frontendDist": "../dist"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "Axoli Creator",

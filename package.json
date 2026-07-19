@@ -1,14 +1,24 @@
 {
   "name": "axoli-creator",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build:frontend": "node scripts/build-dist.mjs",
+    "test:frontend": "node --test \"tests/*.test.mjs\"",
+    "collab:check": "pnpm --dir services/collaboration-worker check && pnpm --dir services/collaboration-worker test",
+    "collab:dev": "pnpm --dir services/collaboration-worker dev",
+    "collab:deploy": "pnpm --dir services/collaboration-worker deploy",
     "app:dev": "node scripts/build-dist.mjs && set PATH=%USERPROFILE%\\.cargo\\bin;%PATH%&& tauri dev",
     "app:build": "node scripts/build-dist.mjs && set PATH=%USERPROFILE%\\.cargo\\bin;%PATH%&& tauri build"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.0.0"
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@tauri-apps/cli": "^2.0.0",
+    "rollup": "^4.62.2"
+  },
+  "dependencies": {
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.31"
   }
 }

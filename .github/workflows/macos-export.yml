@@ -1,0 +1,36 @@
+name: macOS export
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  portable-macos-arm64:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          architecture: aarch64
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:frontend
+      - run: pnpm run build:frontend
+      - run: pnpm exec tauri build --bundles app
+      - run: chmod +x scripts/export-macos.sh && scripts/export-macos.sh "$JAVA_HOME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Axoli-Creator-macOS-arm64
+          path: exports/Axoli Creator * macOS arm64.zip
+          if-no-files-found: error
+          retention-days: 14

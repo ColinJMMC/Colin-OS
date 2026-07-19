@@ -93,3 +93,52 @@ De decoder beslist alleen over de eindstatus. De volledige oorzaak staat in .axo
 ## Runtime follow-up 2026-07-11
 
 De frontend gebruikt nu `read_run_state` om status en native log terug te lezen. De eerdere beperking dat alleen pre-launch logregels zichtbaar waren is daarmee opgelost. Een echte Minecraft client-ready status blijft een volgende verbetering; `running` betekent nu dat Gradle/NeoForge gestart is, terwijl `completed`/`failed` de process-exit classificeren.
+
+## Runtime follow-up 2026-07-12
+
+De eerste echte reproductie vanuit de geopende app gaf niet meteen een Gradle-fout. De opgeslagen runlog bevatte `Desktop runner not connected`. Dat is de frontendfallback wanneer `window.__TAURI__` niet door de webview wordt geïnjecteerd; de native command werd in die situatie dus nooit aangeroepen. `src-tauri/tauri.conf.json` gebruikt daarom `app.withGlobalTauri = true`, zodat de bestaande `window.__TAURI__`-detectie de native bridge kan vinden. Deze configuratiewijziging is door de runtime/debug-agent aangebracht en hoort bij de run-pipeline.
+
+De v1-target is bewust vastgezet op Minecraft `1.21.1` met NeoForge `21.1.232`, de combinatie waarvoor de lokale MCreator 2026.2-template en de eerdere echte smoke-test bewijs leveren. De gebruiker krijgt geen loader-, Minecraft- of NeoForge-keuze. `run_minecraft_client` normaliseert de gegenereerde `build.gradle`, `gradle.properties` en `neoforge.mods.toml` naar deze target vóór Gradle start. De oudere frontendpayload mag daardoor nog `1.21.1`/`21.1.232` of verouderde waarden bevatten zonder een incompatibele NeoForge-run te starten.
+
+Alleen de dev-accountnaam en het geheugen zijn runtime-instellingen. De accountmodus blijft credentialloze `offline-dev` en de UUID blijft een vaste lokale dev-identiteit; online tokens of Microsoft-credentials worden niet gelezen of opgeslagen. De native status bevat nu ook `minecraftVersion` en `neoForgeVersion`, naast PID, Java, geheugen, command en de log/statuspaden.
+
+Diagnosepad bij een volgende mislukte run:
+
+1. Controleer eerst of de frontend geen `Desktop runner not connected` meer opslaat; dat wijst op de Tauri-bridge en niet op Gradle.
+2. Controleer daarna `.axoli/run-status.json` voor de status, vaste target, PID en foutmelding.
+3. Lees `.axoli/run.log`; daarin staan de aangevraagde target, de genormaliseerde target, Java, accountnaam, geheugen en alle Gradle stdout/stderr-regels.
+4. Een ontbrekende `build.gradle`, `gradle.properties` of `neoforge.mods.toml` wordt vóór process-start als actionable `failed` status vastgelegd.
+
+## Runtime follow-up 2026-07-12 - Java selection regression
+
+De geopende workspace `Axoli_Workspaces/crazy_swords` reproduceerde een native launch-fout met status `failed`, exit code `3`, Java-home `\\?\\C:\\Program Files\\Amazon Corretto\\jdk1.8.0_482` en stderr `The system cannot find the path specified.`.
+
+De oorzaak was dat `find_java_home` alleen controleerde of `bin/java.exe` bestond. Daardoor werd een geërfde Java 8 `JAVA_HOME` geaccepteerd voordat de lokale MCreator Java 21-runtime aan bod kwam. Voor de bewezen target Minecraft `1.21.1` / NeoForge `21.1.232` is Java 21 vereist.
+
+De runner kiest nu eerst een lokale MCreator JDK, voert op iedere kandidaat `java -version` uit en accepteert major version 21 of nieuwer. Een Java 8-kandidaat wordt overgeslagen. Als geen geldige kandidaat overblijft, schrijft `.axoli/run-status.json` een actionable fout met de gedetecteerde versies en de instructie om de Java 8 `JAVA_HOME`-override te verwijderen. De Tauri commandnaam, payload en `read_run_state`-contract zijn ongewijzigd.
+
+De regressietest `java_8_candidate_is_rejected_and_java_21_is_accepted` beschermt zowel de Java 8-afwijzing als de Java 21-versieparser.
+
+## Runtime follow-up 2026-07-12 - Java 21 preference
+
+Een smoke run met de MCreator 2026.2 Java 25-runtime liep langer dan tien minuten zonder `latest.log`. Daarom verzamelt de runner nu eerst alle geldige Java-kandidaten: een exacte Java 21-runtime krijgt voorrang boven Java 25 of een andere nieuwere runtime. Java 25 blijft een geldige fallback wanneer geen Java 21 beschikbaar is.
+
+De vaste target Minecraft `1.21.1` / NeoForge `21.1.232` gebruikt Java 21 wanneer dat beschikbaar is omdat deze combinatie lokaal met de Java 21-toolchain is bewezen en Java 21 de compatibiliteitsbaseline voor deze NeoForge userdev-run is. Nieuwere Java-versies worden alleen als fallback gebruikt; zo vermijden we onnodige Gradle/NeoForge-variatie tijdens de standaardtest-run.
+
+De test `exact_java_21_is_preferred_over_newer_fallback` bewaakt zowel de voorkeur voor MCreator 2026.1 Java 21 als de Java 25-fallback.
+
+## Runtime follow-up 2026-07-19 - manifest crash and real client proof
+
+The latest user workspace did start Gradle and Minecraft, but NeoForge rejected the generated mod because `META-INF/neoforge.mods.toml` still contained literal `${mod_id}` placeholders. Gradle nevertheless returned `BUILD SUCCESSFUL`, so the old runner incorrectly reported completion.
+
+Both generators now write concrete NeoForge TOML. Existing generated manifests containing `${` are replaced during native workspace normalization. Minecraft 1.21.1 resources now use pack format 34. The runner treats `ModLoadingCrashException`, `Mod loading failures have occurred`, and crash-report markers as failure even when Gradle exits with code 0. On Windows, `Minecraft: NeoForge Loading...` is no longer considered ready; readiness requires a real non-loading Minecraft window.
+
+Verification on 2026-07-19 used `.axoli-e2e-test` with Java 21, Minecraft 1.21.1, NeoForge 21.1.232, `DevPlayer`, and the fixed offline UUID. The real window title reached `Minecraft NeoForge* 1.21.1`; the log listed `Axoli Smoke Test 1.0`, set the user to `DevPlayer`, and loaded NeoForge 21.1.232. Only the spawned QA process tree was then stopped. Native regression tests cover the concrete TOML, Gradle-success/game-crash conflict, and loading-window false positive.
+
+## Runtime follow-up 2026-07-19 - manifest crash and real client proof
+
+The latest user workspace did start Gradle and Minecraft, but NeoForge rejected the generated mod because `META-INF/neoforge.mods.toml` still contained literal `${mod_id}` placeholders. Gradle nevertheless returned `BUILD SUCCESSFUL`, so the old runner incorrectly reported completion.
+
+Both generators now write concrete NeoForge TOML. Existing generated manifests containing `${` are replaced during native workspace normalization. Minecraft 1.21.1 resources now use pack format 34. The runner treats `ModLoadingCrashException`, `Mod loading failures have occurred`, and crash-report markers as failure even when Gradle exits with code 0. On Windows, `Minecraft: NeoForge Loading...` is no longer considered ready; readiness requires a real non-loading Minecraft window.
+
+Verification on 2026-07-19 used `.axoli-e2e-test` with Java 21, Minecraft 1.21.1, NeoForge 21.1.232, `DevPlayer`, and the fixed offline UUID. The real window title reached `Minecraft NeoForge* 1.21.1`; the log listed `Axoli Smoke Test 1.0`, set the user to `DevPlayer`, and loaded NeoForge 21.1.232. Only the spawned QA process tree was then stopped. Native regression tests cover the concrete TOML, Gradle-success/game-crash conflict, and loading-window false positive.

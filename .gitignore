@@ -1,5 +1,8 @@
 # Dependencies
 node_modules/
+.pnpm-store/
+.tmp/
+.wrangler/
 
 # Build output
 dist/
@@ -10,10 +13,12 @@ Axoli Creator.exe
 app/*.exe
 app/*.msi
 installers/
+exports/
 
 # Local reference material
 .reference/
 .axoli-e2e-test/
+Axoli_Workspaces/
 
 # Logs and temp files
 *.log
