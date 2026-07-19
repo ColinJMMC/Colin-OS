@@ -176,3 +176,4 @@ Gebruik voor volgende entries exact deze velden:
 - **macOS verification:** outer-app signing preserves Temurin's nested signatures and avoids treating dotted Java legal-module directories as bundles; the completed app is still checked with strict deep verification.
 - **macOS bundle layout:** Java now lives under `Contents/Resources/jdk`, with a tested native lookup path. This keeps executable-marked JDK documentation out of the app-code directory while Windows retains its beside-EXE runtime.
 - **macOS archive QA:** ZIP contents are listed once and checked from a file, avoiding false `pipefail` failures from `unzip | grep -q` while retaining required-file and development-file exclusion checks.
+- **macOS executable QA:** verification accepts Tauri's internal Rust executable name beneath `Contents/MacOS` while still requiring the exact `Axoli Creator.app` bundle and embedded Java path.

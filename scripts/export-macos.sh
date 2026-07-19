@@ -44,8 +44,14 @@ codesign --verify --deep --strict --verbose=2 "$APP_ROOT/Axoli Creator.app"
 ditto -c -k --sequesterRsrc --keepParent "$APP_ROOT" "$ZIP_PATH"
 ZIP_LIST="$STAGING_ROOT/zip-contents.txt"
 unzip -Z1 "$ZIP_PATH" > "$ZIP_LIST"
-grep -Fqx 'Axoli Creator/Axoli Creator.app/Contents/MacOS/Axoli Creator' "$ZIP_LIST"
-grep -Fqx 'Axoli Creator/Axoli Creator.app/Contents/Resources/jdk/bin/java' "$ZIP_LIST"
+if ! grep -Eq '^Axoli Creator/Axoli Creator[.]app/Contents/MacOS/[^/]+$' "$ZIP_LIST"; then
+  echo "The macOS app executable is missing from the archive." >&2
+  exit 1
+fi
+if ! grep -Fqx 'Axoli Creator/Axoli Creator.app/Contents/Resources/jdk/bin/java' "$ZIP_LIST"; then
+  echo "The embedded Java runtime is missing from the archive." >&2
+  exit 1
+fi
 if grep -Eq '(^|/)(node_modules|src|tests|services|[.]git|[.]agents)(/|$)' "$ZIP_LIST"; then
   echo "Development-only files entered the macOS export." >&2
   exit 1
