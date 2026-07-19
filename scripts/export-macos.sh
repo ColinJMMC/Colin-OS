@@ -42,9 +42,11 @@ chmod -R u+w "$APP_ROOT/Axoli Creator.app"
 codesign --force --sign - "$APP_ROOT/Axoli Creator.app"
 codesign --verify --deep --strict --verbose=2 "$APP_ROOT/Axoli Creator.app"
 ditto -c -k --sequesterRsrc --keepParent "$APP_ROOT" "$ZIP_PATH"
-unzip -Z1 "$ZIP_PATH" | grep -Fq 'Axoli Creator/Axoli Creator.app/Contents/MacOS/Axoli Creator'
-unzip -Z1 "$ZIP_PATH" | grep -Fq 'Axoli Creator/Axoli Creator.app/Contents/Resources/jdk/bin/java'
-if unzip -Z1 "$ZIP_PATH" | grep -Eq '(^|/)(node_modules|src|tests|services|[.]git|[.]agents)(/|$)'; then
+ZIP_LIST="$STAGING_ROOT/zip-contents.txt"
+unzip -Z1 "$ZIP_PATH" > "$ZIP_LIST"
+grep -Fqx 'Axoli Creator/Axoli Creator.app/Contents/MacOS/Axoli Creator' "$ZIP_LIST"
+grep -Fqx 'Axoli Creator/Axoli Creator.app/Contents/Resources/jdk/bin/java' "$ZIP_LIST"
+if grep -Eq '(^|/)(node_modules|src|tests|services|[.]git|[.]agents)(/|$)' "$ZIP_LIST"; then
   echo "Development-only files entered the macOS export." >&2
   exit 1
 fi
