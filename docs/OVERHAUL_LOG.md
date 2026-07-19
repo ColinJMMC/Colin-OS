@@ -173,3 +173,4 @@ Gebruik voor volgende entries exact deze velden:
 - **Cloud:** replaced R2/store-and-forward with a stateless capability-authenticated relay. It has no project-data binding or storage writes; connected devices exchange encrypted full Yjs state when a peer joins.
 - **Distribution:** added a native GitHub macOS ARM64 portable export with an embedded Java 21 runtime and release verification.
 - **macOS signing:** the exporter makes only the staged app bundle writable before ad-hoc signing, allowing Temurin's read-only shared-class archive to be signed without modifying the runner JDK.
+- **macOS verification:** outer-app signing preserves Temurin's nested signatures and avoids treating dotted Java legal-module directories as bundles; the completed app is still checked with strict deep verification.

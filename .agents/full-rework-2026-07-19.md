@@ -140,3 +140,4 @@ This handoff supersedes the earlier remaining-risk note for the Minecraft runtim
 
 - The native Apple Silicon Tauri build succeeds on `macos-14`; the first portable packaging run failed only during ad-hoc signing because Temurin preserves `lib/server/classes.jsa` as read-only.
 - `scripts/export-macos.sh` must normalize write permission on the staged `.app` copy after embedding Java and before `codesign`. Never change permissions inside the source JDK supplied by the runner.
+- Do not use `codesign --deep` when signing the outer app. It interprets dotted Temurin legal-module directories as malformed nested bundles. Sign the outer app envelope, preserve the JDK's existing nested signatures, then run strict deep verification.
