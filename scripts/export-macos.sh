@@ -30,7 +30,7 @@ rm -rf "$STAGING_ROOT"
 rm -f "$ZIP_PATH"
 mkdir -p "$APP_ROOT"
 ditto "$SOURCE_APP" "$APP_ROOT/Axoli Creator.app"
-ditto "$JDK_PATH" "$APP_ROOT/Axoli Creator.app/Contents/MacOS/jdk"
+ditto "$JDK_PATH" "$APP_ROOT/Axoli Creator.app/Contents/Resources/jdk"
 mkdir -p "$APP_ROOT/Axoli Creator.app/Contents/Resources/license"
 cp "$PROJECT_ROOT/app/README-macOS.txt" "$APP_ROOT/README.txt"
 cp "$PROJECT_ROOT/app/THIRD-PARTY-NOTICES.txt" "$APP_ROOT/Axoli Creator.app/Contents/Resources/license/THIRD-PARTY-NOTICES.txt"
@@ -43,7 +43,7 @@ codesign --force --sign - "$APP_ROOT/Axoli Creator.app"
 codesign --verify --deep --strict --verbose=2 "$APP_ROOT/Axoli Creator.app"
 ditto -c -k --sequesterRsrc --keepParent "$APP_ROOT" "$ZIP_PATH"
 unzip -Z1 "$ZIP_PATH" | grep -Fq 'Axoli Creator/Axoli Creator.app/Contents/MacOS/Axoli Creator'
-unzip -Z1 "$ZIP_PATH" | grep -Fq 'Axoli Creator/Axoli Creator.app/Contents/MacOS/jdk/bin/java'
+unzip -Z1 "$ZIP_PATH" | grep -Fq 'Axoli Creator/Axoli Creator.app/Contents/Resources/jdk/bin/java'
 if unzip -Z1 "$ZIP_PATH" | grep -Eq '(^|/)(node_modules|src|tests|services|[.]git|[.]agents)(/|$)'; then
   echo "Development-only files entered the macOS export." >&2
   exit 1

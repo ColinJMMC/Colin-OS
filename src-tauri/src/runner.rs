@@ -964,10 +964,17 @@ fn bundled_java_homes() -> Vec<PathBuf> {
 }
 
 fn bundled_java_candidates(executable: &Path) -> Vec<PathBuf> {
-    executable
-        .parent()
-        .map(|directory| vec![directory.join("jdk")])
-        .unwrap_or_default()
+    let Some(directory) = executable.parent() else {
+        return Vec::new();
+    };
+    let mut candidates = Vec::new();
+    if directory.file_name().is_some_and(|name| name == "MacOS") {
+        if let Some(contents) = directory.parent() {
+            candidates.push(contents.join("Resources/jdk"));
+        }
+    }
+    candidates.push(directory.join("jdk"));
+    candidates
 }
 
 fn local_mcreator_jdks() -> Vec<PathBuf> {
@@ -1533,6 +1540,19 @@ mod tests {
         assert_eq!(
             bundled_java_candidates(Path::new(r"C:\Axoli Creator\Axoli Creator.exe")),
             vec![PathBuf::from(r"C:\Axoli Creator\jdk")]
+        );
+    }
+
+    #[test]
+    fn macos_bundle_finds_the_jdk_in_app_resources() {
+        assert_eq!(
+            bundled_java_candidates(Path::new(
+                "/Applications/Axoli Creator.app/Contents/MacOS/Axoli Creator"
+            )),
+            vec![
+                PathBuf::from("/Applications/Axoli Creator.app/Contents/Resources/jdk"),
+                PathBuf::from("/Applications/Axoli Creator.app/Contents/MacOS/jdk"),
+            ]
         );
     }
 
