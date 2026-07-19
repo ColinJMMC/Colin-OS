@@ -36,6 +36,9 @@ cp "$PROJECT_ROOT/app/README-macOS.txt" "$APP_ROOT/README.txt"
 cp "$PROJECT_ROOT/app/THIRD-PARTY-NOTICES.txt" "$APP_ROOT/Axoli Creator.app/Contents/Resources/license/THIRD-PARTY-NOTICES.txt"
 cp "$PROJECT_ROOT/vendor/blockly/LICENSE.txt" "$APP_ROOT/Axoli Creator.app/Contents/Resources/license/blockly-apache-2.0.txt"
 
+# Temurin ships shared-class archives as read-only. Ad-hoc signing needs to add
+# signature metadata throughout the staged bundle, so normalize only that copy.
+chmod -R u+w "$APP_ROOT/Axoli Creator.app"
 codesign --force --deep --sign - "$APP_ROOT/Axoli Creator.app"
 ditto -c -k --sequesterRsrc --keepParent "$APP_ROOT" "$ZIP_PATH"
 unzip -Z1 "$ZIP_PATH" | grep -Fq 'Axoli Creator/Axoli Creator.app/Contents/MacOS/Axoli Creator'

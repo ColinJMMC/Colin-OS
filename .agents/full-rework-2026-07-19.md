@@ -135,3 +135,8 @@ This handoff supersedes the earlier remaining-risk note for the Minecraft runtim
 - Previously shared rooms auto-rejoin from workspace collaboration metadata, with a local registry fallback. This supports both owner and editor reopening the same known encrypted room; unknown rooms are intentionally not discoverable without a capability.
 - Shared snapshot hashing prevents run polling and local-only metadata changes from causing Yjs reconciliation.
 - Procedure coverage now includes six templates, four additional NeoForge 1.21.1 triggers, seven new catalog blocks, typed manual procedure returns/calls, and broad executable Java generation. The dedicated `tests/fixtures/procedure-coverage.workspace.json` project must keep passing real NeoForge `compileJava`.
+
+## macOS export signing repair 2026-07-19
+
+- The native Apple Silicon Tauri build succeeds on `macos-14`; the first portable packaging run failed only during ad-hoc signing because Temurin preserves `lib/server/classes.jsa` as read-only.
+- `scripts/export-macos.sh` must normalize write permission on the staged `.app` copy after embedding Java and before `codesign`. Never change permissions inside the source JDK supplied by the runner.
